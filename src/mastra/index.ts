@@ -9,6 +9,8 @@ import { z } from "zod";
 
 import { sharedPostgresStorage } from "./storage";
 import { inngest, inngestServe } from "./inngest";
+import { registerTelegramTrigger } from "../triggers/telegramTriggers.js";
+import { handleTelegramUpdate } from "../telegramBot.js";
 
 class ProductionPinoLogger extends MastraLogger {
   protected logger: pino.Logger;
@@ -122,6 +124,20 @@ export const mastra = new Mastra({
         // 3. Establishing a publish-subscribe system for real-time monitoring
         //    through the workflow:${workflowId}:${runId} channel
       },
+      // Telegram bot integration
+      ...registerTelegramTrigger({
+        triggerType: "telegram/message",
+        handler: async (mastra, triggerInfo) => {
+          const logger = mastra.getLogger();
+          logger?.info('📝 [Telegram Trigger] Получено сообщение', { triggerInfo });
+
+          try {
+            await handleTelegramUpdate(triggerInfo.payload, logger);
+          } catch (error) {
+            logger?.error('❌ [Telegram Trigger] Ошибка обработки', { error });
+          }
+        },
+      }),
     ],
   },
   logger:

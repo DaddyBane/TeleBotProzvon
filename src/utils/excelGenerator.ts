@@ -79,11 +79,27 @@ export async function createExcelFile(data: PersonData[]): Promise<Buffer> {
 }
 
 /**
- * Парсит Excel файл и извлекает номера телефонов
+ * Парсит Excel/CSV файл и извлекает номера телефонов
  */
-export async function parseExcelFile(fileBuffer: Buffer): Promise<{ phoneNumbers: string[], originalData: any[] }> {
+export async function parseExcelFile(fileBuffer: Buffer, filename?: string): Promise<{ phoneNumbers: string[], originalData: any[] }> {
+  // Определяем тип файла по расширению
+  const isCSV = filename && filename.toLowerCase().endsWith('.csv');
+  
   const workbook = new ExcelJS.Workbook();
-  await workbook.xlsx.load(fileBuffer);
+  
+  if (isCSV) {
+    // Для CSV файлов создаем лист и добавляем данные из CSV
+    const csvText = fileBuffer.toString('utf-8');
+    const lines = csvText.split('\n').filter(line => line.trim());
+    
+    const worksheet = workbook.addWorksheet('Sheet1');
+    lines.forEach((line, index) => {
+      const cells = line.split(',').map(cell => cell.trim().replace(/^"|"$/g, ''));
+      worksheet.addRow(cells);
+    });
+  } else {
+    await workbook.xlsx.load(fileBuffer);
+  }
 
   const worksheet = workbook.getWorksheet(1);
   if (!worksheet) {
@@ -130,9 +146,25 @@ export async function parseExcelFile(fileBuffer: Buffer): Promise<{ phoneNumbers
 /**
  * Добавляет колонку со статусами звонков в Excel файл
  */
-export async function addCallStatusToExcel(fileBuffer: Buffer): Promise<Buffer> {
+export async function addCallStatusToExcel(fileBuffer: Buffer, filename?: string): Promise<Buffer> {
+  // Определяем тип файла по расширению
+  const isCSV = filename && filename.toLowerCase().endsWith('.csv');
+  
   const workbook = new ExcelJS.Workbook();
-  await workbook.xlsx.load(fileBuffer);
+  
+  if (isCSV) {
+    // Для CSV файлов создаем лист и добавляем данные из CSV
+    const csvText = fileBuffer.toString('utf-8');
+    const lines = csvText.split('\n').filter(line => line.trim());
+    
+    const worksheet = workbook.addWorksheet('Sheet1');
+    lines.forEach((line, index) => {
+      const cells = line.split(',').map(cell => cell.trim().replace(/^"|"$/g, ''));
+      worksheet.addRow(cells);
+    });
+  } else {
+    await workbook.xlsx.load(fileBuffer);
+  }
 
   const worksheet = workbook.getWorksheet(1);
   if (!worksheet) {

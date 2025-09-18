@@ -302,7 +302,7 @@ async function handleFileUpload(chatId: number, document: any, logger?: IMastraL
     const fileBuffer = await getTelegramFile(document.file_id, logger);
 
     // Парсим файл и добавляем статусы
-    const { phoneNumbers } = await parseExcelFile(fileBuffer);
+    const { phoneNumbers } = await parseExcelFile(fileBuffer, document.file_name);
     
     if (phoneNumbers.length === 0) {
       await sendTelegramMessage(chatId, '❌ В файле не найдены номера телефонов.', undefined, logger);
@@ -311,7 +311,7 @@ async function handleFileUpload(chatId: number, document: any, logger?: IMastraL
     }
 
     // Добавляем статусы к файлу
-    const processedBuffer = await addCallStatusToExcel(fileBuffer);
+    const processedBuffer = await addCallStatusToExcel(fileBuffer, document.file_name);
 
     // Отправляем обработанный файл
     const originalName = document.file_name || 'processed_file.xlsx';
